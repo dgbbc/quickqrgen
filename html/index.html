@@ -179,6 +179,10 @@
       <input type="range" id="fill-slider" min="60" max="100" value="98" />
       <span id="fill-val">98%</span>
     </div>
+    <label class="slider-row">
+      <input type="checkbox" id="show-text" checked />
+      Show label text
+    </label>
     <div class="row slider-row">
       <label for="font-slider">Text Size:</label>
       <input type="range" id="font-slider" min="8" max="24" value="24" />
@@ -438,6 +442,7 @@
     const qrInput = document.getElementById("qr-input");
     const fillSlider = document.getElementById("fill-slider");
     const fillVal = document.getElementById("fill-val");
+    const showTextInput = document.getElementById("show-text");
     const fontSlider = document.getElementById("font-slider");
     const fontVal = document.getElementById("font-val");
     const labelImg = document.getElementById("label-img");
@@ -461,10 +466,12 @@
     function renderLabel() {
       const text = qrInput.value.trim();
       const fillPct = parseInt(fillSlider.value, 10) / 100;
+      const showText = showTextInput.checked;
       const fontPt = parseInt(fontSlider.value, 10);
 
       fillVal.textContent = fillSlider.value + "%";
       fontVal.textContent = fontPt + "pt";
+      fontSlider.disabled = !showText;
 
       const BASE_DOTS = 295;
       const DOT_SIZE = BASE_DOTS * 2;
@@ -492,9 +499,9 @@
 
         const scaledFont = Math.round(fontPt * (DOT_SIZE / 200));
         ctx.font = `700 ${scaledFont}px system-ui, -apple-system, sans-serif`;
-        const lines = wrapText(ctx, text, usableSize).slice(0, 2);
+        const lines = showText ? wrapText(ctx, text, usableSize).slice(0, 2) : [];
         const lineHeight = Math.round(scaledFont * 1.12);
-        const textPadding = Math.round(DOT_SIZE * 0.012);
+        const textPadding = showText ? Math.round(DOT_SIZE * 0.012) : 0;
         const textBlockHeight = lines.length * lineHeight + textPadding;
 
         const maxQrSpace = Math.max(40, usableSize - textBlockHeight);
@@ -535,6 +542,7 @@
 
     qrInput.addEventListener("input", renderLabel);
     fillSlider.addEventListener("input", renderLabel);
+    showTextInput.addEventListener("change", renderLabel);
     fontSlider.addEventListener("input", renderLabel);
     renderLabel();
   </script>
